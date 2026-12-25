@@ -1,0 +1,1 @@
+{ "name": "arabic-alphabet-kids", "version": "1.0.0", "private": true, "description": "Arabic alphabet app for children with letter shapes, tracing and games", "scripts": { "test": "node --test" }, "author": "Faijas Thacharakkal", "license": "MIT" }
