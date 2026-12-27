@@ -18,26 +18,41 @@
 <section class="card">
   <div class="tabs" role="tablist">
     <button role="tab" data-tab="learn" aria-selected="true" type="button">Learn</button>
+    <button role="tab" data-tab="words" aria-selected="false" type="button">Build words</button>
     <button role="tab" data-tab="trace" aria-selected="false" type="button">Trace</button>
     <button role="tab" data-tab="play" aria-selected="false" type="button">Play</button>
   </div>
   <div data-panel="learn">
+    <p class="note" id="learned"></p>
     <div class="hero" id="hero" aria-live="polite"></div>
+    <div class="syl" id="syl"></div>
     <div class="grid ar" id="grid"></div>
   </div>
+  <div data-panel="words" hidden>
+    <p class="note">Tap letters to build a word. Watch how they join together.</p>
+    <div class="built ar" id="built" dir="rtl" aria-live="polite"></div>
+    <div class="row"><button id="bBack" type="button">⌫ Remove last</button><button id="bClear" type="button">Clear</button><button id="bSay" type="button">🔊 Say it</button></div>
+    <div class="joinrow ar" id="joinrow" dir="rtl"></div>
+    <div class="grid ar" id="bGrid"></div>
+    <h2>Numbers <span class="ar">الأرقام</span></h2><div class="nums ar" id="nums"></div>
+    <h2>Colours <span class="ar">الألوان</span></h2><div class="cols ar" id="cols"></div>
+  </div>
   <div data-panel="trace" hidden>
-    <div class="row"><button id="tPrev" type="button">◀ Back</button><span class="ar" id="tName" style="font-size:1.4rem"></span><button id="tNext" type="button">Next ▶</button><button id="tClear" type="button">Clear</button></div>
+    <div class="row"><button id="tPrev" type="button">◀ Back</button><span class="ar" id="tName" style="font-size:1.4rem"></span><button id="tNext" type="button">Next ▶</button><button id="tClear" type="button">Clear</button><label class="field">Shape<select id="tForm"><option value="isolated">Alone</option><option value="initial">Start</option><option value="medial">Middle</option><option value="final">End</option></select></label><label class="field"><span><input id="tGuide" type="checkbox" checked> Grey guide</span></label><button id="tPrint" type="button">Print a practice sheet</button></div>
     <div class="pad"><span class="ar" id="ghost"></span><canvas id="pad" width="600" height="600" aria-label="Tracing pad"></canvas></div>
   </div>
   <div data-panel="play" hidden>
-    <div class="row"><label class="field">Game<select id="game"><option value="word">Which letter does it start with?</option><option value="shape">Find the letter from its shape</option><option value="sound">Listen and find</option></select></label><label class="field">Letters<select id="upTo"><option value="7">First 7</option><option value="14">First 14</option><option value="28" selected>All 28</option></select></label></div>
+    <div class="row"><label class="field">Game<select id="game"><option value="word">Which letter does it start with?</option><option value="shape">Find the letter from its shape</option><option value="sound">Listen and find</option><option value="spell">Spell the word</option><option value="dots">Count the dots</option></select></label><label class="field">Letters<select id="upTo"><option value="7">First 7</option><option value="14">First 14</option><option value="28" selected>All 28</option></select></label></div>
     <div id="gPrompt" aria-live="polite"></div>
     <div class="opts ar" id="gOpts"></div>
+    <div class="spell ar" id="spell" dir="rtl" hidden></div>
     <div class="stars" id="stars" aria-label="Stars"></div>
+    <p class="note" id="best"></p>
   </div>
 </section>
 <p class="note">Tip for parents: tap a letter to hear it. Sound uses your device's Arabic voice; if you hear nothing, add an Arabic voice in your phone's text-to-speech settings.</p>
 </main>
+<div id="sheet" class="sheet" aria-hidden="true"></div>
 <footer class="note">Built by Faijas Thacharakkal · <a href="https://github.com/itsmefaijas/arabic-alphabet-kids">Source on GitHub</a> · MIT · <a href="https://github.com/itsmefaijas">More projects</a></footer>
 <script src="letters.js"></script><script src="app.js"></script>
 </body></html>

@@ -31,5 +31,35 @@
     var shapeKey = ['initial', 'medial', 'final'][Math.floor(r() * 3)];
     return { kind: kind, answer: ans.ch, options: opts, item: ans, shape: kind === 'shape' ? { key: shapeKey, text: f[shapeKey] } : null };
   }
-  return { LETTERS: LETTERS, ZWJ: ZWJ, forms: forms, base: base, rng: rng, shuffle: shuffle, round: round };
+  /* Short vowel marks (الحركات) shown on any letter. */
+  var HARAKAT = [['َ', 'fatḥa', 'a'], ['ِ', 'kasra', 'i'], ['ُ', 'ḍamma', 'u'], ['ْ', 'sukūn', ''], ['ّ', 'shadda', '(double)'], ['ً', 'tanwīn fatḥ', 'an'], ['ٍ', 'tanwīn kasr', 'in'], ['ٌ', 'tanwīn ḍamm', 'un']].map(function (r) { return { mark: r[0], name: r[1], sound: r[2] }; });
+  /** a letter with each short vowel: بَ ba, بِ bi, بُ bu, plus long vowels با بي بو */
+  function syllables(ch) {
+    var x = LETTERS.filter(function (l) { return l.ch === ch; })[0]; if (!x) return [];
+    var c = ch === 'ا' ? 'أ' : ch, s = x.sound === 'a' ? '' : x.sound;
+    return [[c + 'َ', s + 'a'], [c + 'ِ', s + 'i'], [c + 'ُ', s + 'u'], [c + 'ا', s + 'aa'], [c + 'ي', s + 'ee'], [c + 'و', s + 'oo']].map(function (p) { return { text: p[0], rom: p[1] }; });
+  }
+  /* Arabic-Indic digits with their names. */
+  var NUMBERS = [['٠', 'صفر', 'ṣifr'], ['١', 'واحد', 'wāḥid'], ['٢', 'اثنان', 'ithnān'], ['٣', 'ثلاثة', 'thalātha'], ['٤', 'أربعة', 'arbaʿa'], ['٥', 'خمسة', 'khamsa'], ['٦', 'ستة', 'sitta'], ['٧', 'سبعة', 'sabʿa'], ['٨', 'ثمانية', 'thamāniya'], ['٩', 'تسعة', 'tisʿa'], ['١٠', 'عشرة', 'ʿashara']].map(function (r, i) { return { digit: r[0], n: i, word: r[1], rom: r[2] }; });
+  var COLOURS = [['أحمر', 'red', '#e74c3c'], ['أزرق', 'blue', '#3498db'], ['أخضر', 'green', '#27ae60'], ['أصفر', 'yellow', '#f1c40f'], ['أسود', 'black', '#222222'], ['أبيض', 'white', '#ffffff'], ['برتقالي', 'orange', '#e67e22'], ['بني', 'brown', '#8e5b3a']].map(function (r) { return { word: r[0], mean: r[1], hex: r[2] }; });
+  /** join loose letters into a word: the browser's Arabic font does the joining; we only say which forms each letter takes */
+  function joinForms(letters) {
+    var a = Array.from(String(letters).replace(/\s+/g, ''));
+    return a.map(function (ch, i) {
+      var prevJoins = i > 0 && NON_JOINING.indexOf(a[i - 1]) < 0, nextExists = i < a.length - 1, selfJoins = NON_JOINING.indexOf(ch) < 0;
+      var key = prevJoins ? (nextExists && selfJoins ? 'medial' : 'final') : (nextExists && selfJoins ? 'initial' : 'isolated');
+      return { ch: ch, form: key, text: forms(ch)[key] };
+    });
+  }
+  /** spell-a-word game: pick the missing letters in order */
+  function spellRound(r, upTo) {
+    var pool = LETTERS.slice(0, upTo || LETTERS.length), item = pool[Math.floor(r() * pool.length)];
+    var plain = String(item.word).replace(/[\u064B-\u065F]/g, ''), letters = Array.from(plain);
+    var extra = shuffle(LETTERS.filter(function (l) { return letters.indexOf(l.ch) < 0; }), r).slice(0, Math.max(2, 6 - letters.length)).map(function (l) { return l.ch; });
+    return { item: item, letters: letters, tiles: shuffle(letters.concat(extra), r) };
+  }
+  /** letters that share a shape and differ only by dots */
+  var DOT_FAMILIES = [['ب', 'ت', 'ث'], ['ج', 'ح', 'خ'], ['د', 'ذ'], ['ر', 'ز'], ['س', 'ش'], ['ص', 'ض'], ['ط', 'ظ'], ['ع', 'غ'], ['ف', 'ق']];
+  function family(ch) { return (DOT_FAMILIES.filter(function (f) { return f.indexOf(ch) >= 0; })[0] || [ch]).slice(); }
+  return { HARAKAT: HARAKAT, syllables: syllables, NUMBERS: NUMBERS, COLOURS: COLOURS, joinForms: joinForms, spellRound: spellRound, DOT_FAMILIES: DOT_FAMILIES, family: family, NON_JOINING: NON_JOINING, LETTERS: LETTERS, ZWJ: ZWJ, forms: forms, base: base, rng: rng, shuffle: shuffle, round: round };
 });
